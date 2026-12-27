@@ -457,6 +457,8 @@ signup|إنشاء حساب|Create account|دروستکردنی هەژمار
 haveAcc|عندي حساب|I have an account|هەژمارم هەیە
 needLogin|سجّل الدخول حتى تكمل|Sign in to continue|بۆ بەردەوامبوون بچۆ ژوورەوە
 checkMail|أرسلنا رابط تأكيد إلى بريدك. اضغطه ثم سجّل الدخول.|We emailed you a confirmation link. Open it, then sign in.|لینکی دڵنیاکردنەوە نێردرا بۆ ئیمەیڵەکەت.
+mailOk|تم تأكيد بريدك. سجّل الدخول الآن.|Your email is confirmed. Sign in now.|ئیمەیڵەکەت دڵنیاکرایەوە. ئێستا بچۆ ژوورەوە.
+linkBad|رابط التأكيد منتهي أو مستخدم. جرّب تسجيل الدخول.|This link has expired or was already used. Try signing in.|ئەم لینکە بەسەرچووە یان بەکارهاتووە. هەوڵی چوونەژوورەوە بدە.
 badLogin|البريد أو كلمة المرور غير صحيحة|Wrong email or password|ئیمەیڵ یان وشەی نهێنی هەڵەیە
 exists|هذا البريد مسجّل مسبقاً|This email is already registered|ئەم ئیمەیڵە پێشتر تۆمارکراوە
 badEmail|بريد إلكتروني غير صحيح|Invalid email|ئیمەیڵ هەڵەیە
@@ -740,7 +742,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='pas
 async function boot(){
   const el=document.getElementById('root');document.documentElement.dataset.theme=PF.theme;el.innerHTML='<div class="splash"><div class="spin"></div></div>';
   try{const [g,a,s,st]=await Promise.all([get('governorates','select=*&order=sort.asc'),get('areas','select=*&order=id.asc'),get('specialties','select=*&hidden=eq.false&order=sort.asc'),get('settings','select=*')]);
-    Object.assign(D,{govs:g,areas:a,specs:s,settings:st[0]||{}});render()}
+    Object.assign(D,{govs:g,areas:a,specs:s,settings:st[0]||{}});
+    const h=new URLSearchParams(location.hash.slice(1)),ok=h.has('access_token'),bad=h.has('error');
+    if(ok||bad){history.replaceState(null,'',location.pathname+location.search);if(!SS){authMode='in';hist=[{r:'home',p:{}}];cur={r:'auth',p:{}}}}
+    render();if(ok||bad)toast(t(ok?'mailOk':'linkBad'),bad)}
   catch(e){console.warn(e);if(e.status===401)setSession(null);el.innerHTML=`<div class="splash">${logo(100)}<b>${t(e.message==='netErr'?'netErr':'genErr')}</b>${btn('reload',t('retry'))}</div>`}
 }
 boot();
