@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#1769AA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="طبيبك">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <title>طبيبك – TABEEBAK</title>
 <style>
 /* ===== 1) المتغيرات والوضع الداكن ===== */
@@ -457,6 +460,17 @@ signup|إنشاء حساب|Create account|دروستکردنی هەژمار
 haveAcc|عندي حساب|I have an account|هەژمارم هەیە
 needLogin|سجّل الدخول حتى تكمل|Sign in to continue|بۆ بەردەوامبوون بچۆ ژوورەوە
 checkMail|أرسلنا رابط تأكيد إلى بريدك. اضغطه ثم سجّل الدخول.|We emailed you a confirmation link. Open it, then sign in.|لینکی دڵنیاکردنەوە نێردرا بۆ ئیمەیڵەکەت.
+forgot|نسيت كلمة المرور؟|Forgot password?|وشەی نهێنیت لەبیرچووە؟
+resetTitle|استرجاع كلمة المرور|Reset password|گەڕاندنەوەی وشەی نهێنی
+sendLink|أرسل رابط الاسترجاع|Send reset link|ناردنی لینکی گەڕاندنەوە
+resetSent|إذا كان البريد مسجلاً ستصلك رسالة خلال دقائق.|If this email is registered you will get a message in a few minutes.|ئەگەر ئیمەیڵەکە تۆمارکرابێت لە چەند خولەکێکدا نامەت پێدەگات.
+resend|لم تصلك رسالة التأكيد؟ أعد الإرسال|No confirmation email? Send again|نامەی دڵنیاکردنەوەت پێنەگەیشت؟ دووبارە بینێرە
+resent|أرسلنا الرسالة مرة أخرى. تحقق من البريد المزعج أيضاً.|Sent again. Check your spam folder too.|دووبارە نێردرا. سەیری سپامیش بکە.
+newPass|كلمة المرور الجديدة|New password|وشەی نهێنی نوێ
+newPass2|أعد كتابة كلمة المرور|Repeat the password|وشەی نهێنی دووبارە بنووسەوە
+passDiff|كلمتا المرور غير متطابقتين|The passwords do not match|وشە نهێنییەکان وەک یەک نین
+passSaved|تغيّرت كلمة المرور. سجّل الدخول بها.|Password changed. Sign in with it.|وشەی نهێنی گۆڕدرا. پێی بچۆ ژوورەوە.
+samePass|اختر كلمة مرور تختلف عن القديمة|Choose a password different from the old one|وشەیەکی نهێنی جیاواز لە کۆنەکە هەڵبژێرە
 mailOk|تم تأكيد بريدك. سجّل الدخول الآن.|Your email is confirmed. Sign in now.|ئیمەیڵەکەت دڵنیاکرایەوە. ئێستا بچۆ ژوورەوە.
 linkBad|رابط التأكيد منتهي أو مستخدم. جرّب تسجيل الدخول.|This link has expired or was already used. Try signing in.|ئەم لینکە بەسەرچووە یان بەکارهاتووە. هەوڵی چوونەژوورەوە بدە.
 badLogin|البريد أو كلمة المرور غير صحيحة|Wrong email or password|ئیمەیڵ یان وشەی نهێنی هەڵەیە
@@ -511,8 +525,8 @@ const rpc=(f,b)=>api(`/rest/v1/rpc/${f}`,{method:'POST',body:b});
 const ins=(t,b)=>api(`/rest/v1/${t}`,{method:'POST',body:b,headers:{Prefer:'return=minimal'}});
 const patch=(t,q,b)=>api(`/rest/v1/${t}?${q}`,{method:'PATCH',body:b,headers:{Prefer:'return=minimal'}});
 const remove=(t,q)=>api(`/rest/v1/${t}?${q}`,{method:'DELETE'});
-const ERR={SLOT_NOT_AVAILABLE:'slotTaken',DUPLICATE_TIME:'dupTime',TOO_MANY_UPCOMING:'tooMany',BLOCKED:'blockedMsg',BAD_PHONE:'badPhone',NAME_REQUIRED:'reqField',LOGIN_REQUIRED:'needLogin',CANNOT_CANCEL:'cannotCancel',invalid_credentials:'badLogin',user_already_exists:'exists',weak_password:'weak',email_not_confirmed:'checkMail',over_email_send_rate_limit:'rate_limit',over_request_rate_limit:'rate_limit',email_address_invalid:'badEmail'};
-function fail(e){console.warn(e);const k=ERR[e.message]||ERR[e.code]||(e.message==='netErr'?'netErr':e.code==='23505'?'did_review':'genErr');toast(t(k),true)}
+const ERR={SLOT_NOT_AVAILABLE:'slotTaken',DUPLICATE_TIME:'dupTime',TOO_MANY_UPCOMING:'tooMany',BLOCKED:'blockedMsg',BAD_PHONE:'badPhone',NAME_REQUIRED:'reqField',LOGIN_REQUIRED:'needLogin',CANNOT_CANCEL:'cannotCancel',invalid_credentials:'badLogin',user_already_exists:'exists',weak_password:'weak',email_not_confirmed:'checkMail',over_email_send_rate_limit:'rate_limit',over_request_rate_limit:'rate_limit',email_address_invalid:'badEmail',same_password:'samePass'};
+function fail(e){console.warn(e);if((e.code==='email_not_confirmed'||e.message==='email_not_confirmed')&&cur.r==='auth')setTimeout(render);const k=ERR[e.message]||ERR[e.code]||(e.message==='netErr'?'netErr':e.code==='23505'?'did_review':'genErr');toast(t(k),true)}
 
 /* ===== أدوات ===== */
 const li=()=>Math.max(0,['ar','en','ku'].indexOf(PF.lang));
@@ -575,18 +589,28 @@ A.lang=v=>{PF.lang=v;savePrefs();render()};
 const splash=()=>`<div class="splash"><div style="width:100%;max-width:360px">${langBar()}</div>${logo(120)}<div class="name">طبيبك</div><div class="en">TABEEBAK</div><div><b>${t('tag')}</b></div><img src="${SKY}" alt="">
   <button class="btn" data-a="start">${t('start')}</button>${SS?'':`<button class="link" data-a="go" data-v="auth">${t('login')}</button>`}</div>`;
 A.start=()=>go('gov');
-let authMode='in';
-V.auth=()=>({title:t(authMode==='in'?'login':'signup'),body:`<div class="narrow stack">${cur.r!=='auth'?`<div class="note">${t('needLogin')}</div>`:''}${tabs('mode',authMode,[['in',t('haveAcc')],['up',t('signup')]])}
-  <div class="card">${authMode==='up'?fld('full',t('fullName')+' *','','text','maxlength="60" autocomplete="name"'):''}${fld('mail',t('email')+' *','','email','dir="ltr" autocomplete="email"')}${fld('pass',t('password')+' *','','password','dir="ltr" autocomplete="'+(authMode==='in'?'current':'new')+'-password"')}
-  <button class="btn w" data-a="submitAuth">${t(authMode==='in'?'login':'signup')}</button></div></div>`});
+let authMode='in',lastMail='',recoveryToken='';
+const appUrl=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
+const back2app=()=>appUrl()?'?redirect_to='+encodeURIComponent(appUrl()):'';
+const mailBox=()=>fld('mail',t('email')+' *',lastMail,'email','dir="ltr" autocomplete="email"');
+V.newpass=()=>({title:t('resetTitle'),body:`<div class="narrow card">${fld('np1',t('newPass')+' *','','password','dir="ltr" autocomplete="new-password"')}${fld('np2',t('newPass2')+' *','','password','dir="ltr" autocomplete="new-password"')}${btn('savePass',t('save'),'','w')}</div>`});
+V.auth=()=>authMode==='forgot'?{title:t('resetTitle'),body:`<div class="narrow card">${mailBox()}${btn('sendReset',t('sendLink'),'','w')}<button class="link" data-a="mode" data-v="in">${t('login')}</button></div>`}:({title:t(authMode==='in'?'login':'signup'),body:`<div class="narrow stack">${cur.r!=='auth'?`<div class="note">${t('needLogin')}</div>`:''}${tabs('mode',authMode,[['in',t('haveAcc')],['up',t('signup')]])}
+  <div class="card">${authMode==='up'?fld('full',t('fullName')+' *','','text','maxlength="60" autocomplete="name"'):''}${fld('mail',t('email')+' *',lastMail,'email','dir="ltr" autocomplete="email"')}${fld('pass',t('password')+' *','','password','dir="ltr" autocomplete="'+(authMode==='in'?'current':'new')+'-password"')}
+  <button class="btn w" data-a="submitAuth">${t(authMode==='in'?'login':'signup')}</button>${authMode==='in'?`<button class="link" data-a="mode" data-v="forgot">${t('forgot')}</button>${lastMail?`<button class="link" data-a="resendMail">${t('resend')}</button>`:''}`:''}</div></div>`});
+const validMail=()=>{const m=form().mail;if(!/^\S+@\S+\.\S+$/.test(m)){toast(t('badEmail'),true);return ''}return lastMail=m};
+A.sendReset=()=>{const m=validMail();if(m)run(async()=>{await raw('/auth/v1/recover'+back2app(),{method:'POST',body:{email:m}});close();authMode='in';render();toast(t('resetSent'))})};
+A.resendMail=()=>{const m=validMail();if(m)run(async()=>{await raw('/auth/v1/resend'+back2app(),{method:'POST',body:{type:'signup',email:m}});close();toast(t('resent'))})};
+A.savePass=()=>{const f=form();if(f.np1.length<8)return toast(t('weak'),true);if(f.np1!==f.np2)return toast(t('passDiff'),true);
+  run(async()=>{await raw('/auth/v1/user',{method:'PUT',token:recoveryToken,body:{password:f.np1}});recoveryToken='';setSession(null);close();authMode='in';hist=[{r:'home',p:{}}];cur={r:'auth',p:{}};render();toast(t('passSaved'))})};
 A.mode=v=>{authMode=v;render()};
 A.submitAuth=()=>{const f=form();
   if(!f.mail||!f.pass||(authMode==='up'&&!f.full))return toast(t('reqField'),true);
   if(!/^\S+@\S+\.\S+$/.test(f.mail))return toast(t('badEmail'),true);
   if(authMode==='up'&&f.pass.length<8)return toast(t('weak'),true);
+  lastMail=f.mail;
   run(async()=>{
     const j=authMode==='in'?await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email:f.mail,password:f.pass}})
-      :await raw('/auth/v1/signup',{method:'POST',body:{email:f.mail,password:f.pass,data:{full_name:f.full}}});
+      :await raw('/auth/v1/signup'+back2app(),{method:'POST',body:{email:f.mail,password:f.pass,data:{full_name:f.full}}});
     if(!j.access_token){authMode='in';close();render();return toast(t('checkMail'))}
     setSession(j);close();if(cur.r==='auth')back();else render();
   });
@@ -744,6 +768,8 @@ async function boot(){
   try{const [g,a,s,st]=await Promise.all([get('governorates','select=*&order=sort.asc'),get('areas','select=*&order=id.asc'),get('specialties','select=*&hidden=eq.false&order=sort.asc'),get('settings','select=*')]);
     Object.assign(D,{govs:g,areas:a,specs:s,settings:st[0]||{}});
     const h=new URLSearchParams(location.hash.slice(1)),ok=h.has('access_token'),bad=h.has('error');
+    const reset=ok&&h.get('type')==='recovery';
+    if(reset){recoveryToken=h.get('access_token');history.replaceState(null,'',location.pathname+location.search);hist=[{r:'home',p:{}}];cur={r:'newpass',p:{}};return render()}
     if(ok||bad){history.replaceState(null,'',location.pathname+location.search);if(!SS){authMode='in';hist=[{r:'home',p:{}}];cur={r:'auth',p:{}}}}
     render();if(ok||bad)toast(t(ok?'mailOk':'linkBad'),bad)}
   catch(e){console.warn(e);if(e.status===401)setSession(null);el.innerHTML=`<div class="splash">${logo(100)}<b>${t(e.message==='netErr'?'netErr':'genErr')}</b>${btn('reload',t('retry'))}</div>`}
