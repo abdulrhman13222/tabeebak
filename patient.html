@@ -611,7 +611,9 @@ A.submitAuth=()=>{const f=form();
   run(async()=>{
     const j=authMode==='in'?await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email:f.mail,password:f.pass}})
       :await raw('/auth/v1/signup'+back2app(),{method:'POST',body:{email:f.mail,password:f.pass,data:{full_name:f.full}}});
-    if(!j.access_token){authMode='in';close();render();return toast(t('checkMail'))}
+    if(!j.access_token){authMode='in';close();render();
+      /* Supabase يرجّع مستخدماً بلا هويات إذا كان البريد مسجلاً ومؤكداً */
+      const ids=(j.user||j).identities;return Array.isArray(ids)&&!ids.length?toast(t('exists'),true):toast(t('checkMail'))}
     setSession(j);close();if(cur.r==='auth')back();else render();
   });
 };
