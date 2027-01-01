@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1769AA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="طبيبك - إدارة">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>تطبيق الإدارة – TABEEBAK</title>
+<style>
+/* ===== 1) المتغيرات والوضع الداكن ===== */
+:root{--p:#1769AA;--p2:#0F4F85;--p3:#2386D1;--bg:#F1F6FC;--card:#fff;--tx:#10253B;--mut:#5C7088;--line:#DCE7F3;--soft:#E7F1FB;--ok:#12845F;--okbg:#DDF5EC;--bad:#C22F3E;--badbg:#FDE5E8;--warn:#B86208;--warnbg:#FFF0DC;--vio:#5B4BC4;--sh:0 4px 16px rgba(23,75,130,.10)}
+html[data-theme=dark]{--bg:#0B141F;--card:#142232;--tx:#EAF2FB;--mut:#9FB3C9;--line:#25394F;--soft:#1B3148;--ok:#4FD1A5;--okbg:#103A2E;--bad:#FF8A95;--badbg:#431C24;--warn:#FFB45C;--warnbg:#43300F;--sh:0 4px 16px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:17px}
+html.big{font-size:19px}
+body{background:var(--bg);color:var(--tx);font-family:'Cairo','Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #F6A723;outline-offset:2px}
+svg{flex:none}
+
+/* ===== 2) الهيكل ===== */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.top{direction:ltr;position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:66px;border-radius:0 0 18px 18px;box-shadow:var(--sh)}
+.top h1{flex:1;text-align:center;font-size:1.15rem}
+.ib{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:inherit;position:relative}
+.ib:hover{background:rgba(255,255,255,.15)}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.badge{position:absolute;top:4px;inset-inline-end:4px;background:#E5484D;color:#fff;border-radius:20px;font-size:.65rem;min-width:18px;line-height:18px;text-align:center}
+.main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:16px 14px 110px}
+.narrow{max-width:620px;margin:0 auto}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;color:var(--mut);padding:6px 2px;border-radius:14px}
+.bnav button.on{color:var(--p3);background:var(--soft);font-weight:700}
+.side{display:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.g2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1000px){
+ .app.adm{padding-inline-start:250px}
+ .app.adm .bnav{display:none}
+ .app.adm .main{padding-bottom:40px}
+ .app.adm .menu-btn{visibility:hidden}
+ .app.adm .side{display:block;position:fixed;top:0;bottom:0;inset-inline-start:0;width:250px;background:var(--card);border-inline-end:1px solid var(--line);overflow:auto;padding:12px}
+}
+
+/* ===== 3) المكوّنات ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.stack>*+*{margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 18px;border-radius:16px;background:var(--p);color:#fff;font-weight:700;text-align:center}
+.btn:hover:not(:disabled){filter:brightness(1.1)}
+.btn.w{width:100%}
+.btn.sec{background:var(--soft);color:var(--tx)}
+.btn.ok{background:#12845F}
+.btn.bad{background:var(--badbg);color:var(--bad)}
+.btn.sm{min-height:44px;padding:4px 14px;font-size:.88rem;border-radius:12px}
+.row{display:flex;align-items:center;gap:10px}
+.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:.88rem}
+.center{text-align:center}
+h2{font-size:1.12rem;margin:6px 0 10px}
+h3{font-size:1rem}
+.chip{display:inline-block;padding:2px 12px;border-radius:30px;background:var(--soft);font-size:.8rem;font-weight:700}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.bad{background:var(--badbg);color:var(--bad)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:10px 14px;font-size:.86rem}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.fld input,.fld select,.fld textarea,.inp{width:100%;min-height:52px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.fld textarea{min-height:100px}
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;inset-inline-start:14px;top:15px;color:var(--mut)}
+.search input{padding-inline-start:46px}
+.av{width:78px;height:78px;border-radius:50%;object-fit:cover;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;color:var(--p3);flex:none}
+.av.lg{width:118px;height:118px;margin:0 auto}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;background:var(--card);border:2px solid var(--line);border-radius:16px;text-align:start;font-weight:700}
+.opt.on{background:var(--soft);border-color:var(--p3)}
+.opt .pin{color:var(--p3)}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;text-align:center;box-shadow:var(--sh)}
+.tile.on{border-color:var(--p3);background:var(--soft)}
+.spg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.slots{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.slot{min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;padding:4px}
+.slot.on{background:var(--p);border-color:var(--p);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:.68rem;color:var(--mut);overflow:hidden;white-space:nowrap}
+.cal button{min-height:44px;border-radius:12px;background:var(--soft);font-weight:700}
+.cal button.on{background:var(--p);color:#fff}
+.cal button:disabled{background:transparent}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:12px;overflow:auto}
+.tabs button{flex:1;min-height:46px;border-radius:12px;font-weight:700;padding:0 10px;white-space:nowrap}
+.tabs button.on{background:var(--p);color:#fff}
+.stat{border-radius:18px;padding:14px;color:#fff;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.45rem}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.kv b{text-align:end}
+.stars{color:#E7A008;white-space:nowrap}
+.pick{font-size:2rem;color:var(--line)}
+.pick.on{color:#E7A008}
+.menu{display:flex;flex-direction:column;gap:8px}
+.side .opt{border:0;min-height:44px;font-size:.88rem;margin-bottom:2px}
+.donut{width:180px;height:180px;border-radius:50%;margin:10px auto;position:relative}
+.donut:after{content:'';position:absolute;inset:38px;border-radius:50%;background:var(--card)}
+.qr{background:#fff;padding:12px;border-radius:16px;width:220px;margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+.scan{background:#1F2A37;border-radius:20px;padding:22px;text-align:center;color:#fff}
+.scan video{width:100%;max-height:300px;border-radius:14px;border:3px solid #3BA3FF}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ===== 4) شاشة البداية ===== */
+.splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:linear-gradient(var(--card),var(--bg))}
+.splash .name{font-size:2.6rem;font-weight:900;color:var(--p3);line-height:1.2}
+.splash .en{font-size:1.5rem;font-weight:900;color:var(--p3);letter-spacing:1px}
+.splash img{width:100%;max-width:420px;border-radius:0 0 28px 28px;margin:6px 0}
+html[data-theme=dark] .splash img{filter:brightness(.7)}
+.splash .btn{width:100%;max-width:360px}
+.link{color:var(--p3);font-weight:800;min-height:46px;padding:0 12px}
+
+/* ===== 5) الرسائل والنوافذ ===== */
+#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:60;width:min(92%,460px);pointer-events:none}
+#toast div{background:#12845F;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px;text-align:center;font-weight:700;box-shadow:var(--sh)}
+#toast div.err{background:#C22F3E}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,15,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.ov>div{background:var(--card);border-radius:20px;padding:18px;width:min(100%,480px);max-height:90vh;overflow:auto}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--p3);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+@media print{.top,.bnav,.side,.noprint{display:none!important}}
+
+.btn.danger{background:#c62f3b;color:#fff} select{appearance:auto}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="modal"></div><div id="toast" aria-live="polite"></div>
+<script>
+'use strict';
+/* ===== الترجمة: المفتاح | العربية | English | کوردی ===== */
+const DICT = `
+app|طبيبك|Tabeebak|تەبیبەکەت
+tag|طبيبك أقرب إليك|Your doctor, closer to you|پزیشکەکەت نزیکترە لێتەوە
+start|ابدأ الآن|Get started|ئێستا دەستپێبکە
+login|تسجيل الدخول|Sign in|چوونەژوورەوە
+logout|تسجيل الخروج|Sign out|چوونەدەرەوە
+demoBanner|نموذج تجريبي: كل البيانات للعرض فقط وتُحفظ على هذا الجهاز|Demo prototype: all data is sample data stored on this device|نموونەی تاقیکاری: هەموو داتاکان تەنها بۆ پیشاندانن و لەم ئامێرەدا هەڵدەگیرێن
+chooseRole|ادخل بصفة|Continue as|وەک چی دەچیتە ژوورەوە
+rPatient|مريض|Patient|نەخۆش
+rDoctor|طبيب|Doctor|پزیشک
+rAdmin|الإدارة|Admin|بەڕێوەبەرایەتی
+docApp|تطبيق الطبيب|Doctor app|ئەپی پزیشک
+admApp|لوحة الإدارة|Admin panel|پانێڵی بەڕێوەبردن
+noAuth|دخول تجريبي بدون كلمة مرور. المصادقة الحقيقية تحتاج خادماً.|Demo sign-in without password. Real authentication needs a server.|چوونەژوورەوەی تاقیکاری بەبێ وشەی نهێنی. سەلماندنی ڕاستەقینە پێویستی بە سێرڤەرە.
+language|اللغة|Language|زمان
+home|الرئيسية|Home|سەرەکی
+doctors|الأطباء|Doctors|پزیشکان
+myBookings|حجوزاتي|My bookings|حجزەکانم
+favorites|المفضلة|Favorites|دڵخوازەکان
+account|حسابي|Account|هەژمارەکەم
+back|رجوع|Back|گەڕانەوە
+next|التالي|Next|دواتر
+save|حفظ|Save|پاشەکەوت
+cancel|إلغاء|Cancel|هەڵوەشاندنەوە
+confirm|تأكيد|Confirm|دڵنیاکردنەوە
+close|إغلاق|Close|داخستن
+add|إضافة|Add|زیادکردن
+edit|تعديل|Edit|دەستکاری
+del|حذف|Delete|سڕینەوە
+send|إرسال|Send|ناردن
+all|الكل|All|هەموو
+saved|تم الحفظ بنجاح|Saved successfully|بە سەرکەوتوویی پاشەکەوت کرا
+sent|تم الإرسال|Sent|نێردرا
+sure|هل أنت متأكد؟|Are you sure?|دڵنیایت؟
+loading|جارٍ التحميل…|Loading…|چاوەڕێبە…
+reqField|يرجى ملء الحقول المطلوبة|Please fill the required fields|تکایە خانە پێویستەکان پڕبکەرەوە
+badPhone|رقم الهاتف غير صحيح (مثال: 07701234567)|Invalid phone number (e.g. 07701234567)|ژمارەی مۆبایل هەڵەیە (نموونە: 07701234567)
+badNum|قيمة رقمية غير صحيحة|Invalid number|ژمارەکە هەڵەیە
+empty|لا توجد عناصر بعد|Nothing here yet|هیچ شتێک نییە
+iqd|د.ع|IQD|د.ع
+chooseGov|اختر المحافظة|Choose governorate|پارێزگا هەڵبژێرە
+chooseArea|اختر المنطقة أو القضاء|Choose area or district|ناوچە یان قەزا هەڵبژێرە
+allAreas|كل مناطق المحافظة|All areas|هەموو ناوچەکان
+mapNote|خريطة توضيحية تقريبية — اضغط على المحافظة|Approximate illustrative map — tap a governorate|نەخشەیەکی نزیکەیی — کلیک لە پارێزگا بکە
+chooseSpec|اختر التخصص الطبي|Choose specialty|پسپۆڕی هەڵبژێرە
+searchSpec|ابحث عن تخصص…|Search specialty…|گەڕان بۆ پسپۆڕی…
+searchDoc|ابحث باسم الطبيب…|Search doctor name…|گەڕان بە ناوی پزیشک…
+availDocs|الأطباء المتاحون|Available doctors|پزیشکە بەردەستەکان
+noDocs|لا يوجد أطباء بهذا التخصص في المنطقة المختارة|No doctors for this specialty in the selected area|هیچ پزیشکێک لەم پسپۆڕییە لە ناوچەکەدا نییە
+changeLoc|تغيير المنطقة|Change location|گۆڕینی ناوچە
+sortRating|الأعلى تقييماً|Top rated|بەرزترین هەڵسەنگاندن
+sortPrice|الأقل سعراً|Lowest price|کەمترین نرخ
+sortSoon|أقرب موعد|Soonest|نزیکترین کات
+bookNow|احجز الآن|Book now|ئێستا حجز بکە
+details|عرض التفاصيل|View details|وردەکاری
+exp|سنوات الخبرة|Years of experience|ساڵانی ئەزموون
+years|سنة خبرة|years experience|ساڵ ئەزموون
+certs|الشهادات والمؤهلات|Qualifications|بڕوانامەکان
+about|نبذة عن الطبيب|About|دەربارەی پزیشک
+reviews|التقييمات والتعليقات|Reviews|هەڵسەنگاندنەکان
+demoReview|تقييم تجريبي للعرض فقط|Sample review for display only|هەڵسەنگاندنی نموونەیی تەنها بۆ پیشاندان
+newDoc|جديد|New|نوێ
+clinics|العيادات|Clinics|کلینیکەکان
+clinic|العيادة|Clinic|کلینیک
+address|العنوان|Address|ناونیشان
+hours|أوقات الدوام|Working hours|کاتی دەوام
+fee|سعر الكشفية|Consultation fee|نرخی پشکنین
+deposit|العربون|Deposit|پێشەکی
+nextSlot|أقرب موعد|Next slot|نزیکترین کات
+noSlot|لا مواعيد قريبة|No upcoming slots|کاتی بەتاڵ نییە
+openMap|فتح على الخريطة|Open map|کردنەوە لە نەخشە
+slots|المواعيد المتاحة|Available slots|کاتە بەردەستەکان
+chooseDate|اختر التاريخ|Choose date|بەروار هەڵبژێرە
+chooseTime|اختر الساعة|Choose time|کاتژمێر هەڵبژێرە
+summary|تأكيد الحجز|Confirm booking|دڵنیاکردنەوەی حجز
+date|التاريخ|Date|بەروار
+time|الوقت|Time|کات
+total|المبلغ الكلي|Total amount|کۆی گشتی
+payMethod|طريقة الدفع|Payment option|شێوازی پارەدان
+payFull|دفع كامل|Pay in full|پارەدانی تەواو
+payDep|دفع عربون|Pay deposit|پارەدانی پێشەکی
+paid|المبلغ المدفوع|Paid|بڕی دراو
+remain|المبلغ المتبقي|Remaining|بڕی ماوە
+patientName|اسم المريض|Patient name|ناوی نەخۆش
+phone|رقم الهاتف|Phone number|ژمارەی مۆبایل
+toPay|متابعة إلى الدفع|Continue to payment|بەردەوامبە بۆ پارەدان
+payment|الدفع التجريبي|Demo payment|پارەدانی تاقیکاری
+payWarn|هذا دفع تجريبي: لن يُخصم أي مبلغ حقيقي ولا تُطلب بيانات بطاقة.|This is a demo: no money is charged and no card data is requested.|ئەمە تاقیکارییە: هیچ پارەیەک نابڕدرێت و زانیاری کارت داوا ناکرێت.
+mCard|بطاقة (محاكاة)|Card (simulation)|کارت (نموونە)
+mWallet|محفظة إلكترونية (محاكاة)|E-wallet (simulation)|جزدانی ئەلیکترۆنی (نموونە)
+gateway|هنا ستُربط بوابة دفع عراقية معتمدة مستقبلاً|A licensed Iraqi payment gateway will be connected here later|لێرە لە داهاتوودا دەروازەی پارەدانی عێراقی دەبەسترێتەوە
+payNow|نفّذ الدفع التجريبي|Run demo payment|پارەدانی تاقیکاری ئەنجام بدە
+paying|جارٍ محاكاة الدفع…|Simulating payment…|پارەدان لاسایی دەکرێتەوە…
+slotTaken|هذا الموعد لم يعد متاحاً، اختر غيره|This slot is no longer available|ئەم کاتە چیتر بەردەست نییە
+dupTime|لديك حجز آخر بنفس الوقت|You already have a booking at this time|حجزێکی ترت هەیە لەم کاتەدا
+ticket|تذكرة الحجز|Booking ticket|پسوولەی حجز
+booked|تم تأكيد حجزك بنجاح|Your booking is confirmed|حجزەکەت دڵنیاکرایەوە
+bookNo|رقم الحجز|Booking number|ژمارەی حجز
+status|حالة الحجز|Status|باری حجز
+showQr|أظهر هذا الرمز عند الوصول إلى العيادة|Show this code when you arrive|ئەم کۆدە لە کاتی گەیشتن پیشان بدە
+print|طباعة|Print|چاپکردن
+confirmed|مؤكد|Confirmed|دڵنیاکراوە
+arrived|وصل المريض|Arrived|نەخۆش گەیشت
+done|مكتمل|Completed|تەواوبوو
+cancelled|ملغى|Cancelled|هەڵوەشاوەتەوە
+upcoming|القادمة|Upcoming|داهاتوو
+past|السابقة|Past|ڕابردوو
+cancelledT|الملغاة|Cancelled|هەڵوەشاوەکان
+cancelBk|إلغاء الحجز|Cancel booking|هەڵوەشاندنەوەی حجز
+cancelQ|إلغاء الحجز وتقديم طلب استرداد تجريبي؟|Cancel and file a demo refund request?|حجز هەڵبوەشێتەوە و داوای گەڕاندنەوەی پارە بکرێت؟
+rate|قيّم الطبيب|Rate doctor|پزیشک هەڵبسەنگێنە
+comment|تعليقك|Your comment|سەرنجت
+pickStars|اختر عدد النجوم|Choose a star rating|ژمارەی ئەستێرە هەڵبژێرە
+myReviews|تقييماتي|My reviews|هەڵسەنگاندنەکانم
+notifs|الإشعارات|Notifications|ئاگادارکردنەوەکان
+profile|الملف الشخصي|Profile|پرۆفایل
+theme|الوضع الداكن|Dark mode|دۆخی تاریک
+on|مفعّل|On|کارایە
+off|متوقف|Off|ناکارایە
+bigText|خط كبير|Large text|فۆنتی گەورە
+support|الدعم الفني|Support|پشتگیری
+complaints|الشكاوى|Complaints|سکاڵاکان
+privacy|سياسة الخصوصية|Privacy policy|سیاسەتی تایبەتمەندی
+reset|إعادة ضبط البيانات التجريبية|Reset demo data|ڕێکخستنەوەی داتا
+supportTxt|فريق الدعم (رقم تجريبي). اكتب رسالتك وستظهر للإدارة.|Support team (demo number). Your message appears in the admin panel.|تیمی پشتگیری (ژمارەی تاقیکاری). نامەکەت لای بەڕێوەبەرایەتی دەردەکەوێت.
+subject|الموضوع|Subject|بابەت
+message|نص الرسالة|Message|نامە
+reply|الرد|Reply|وەڵام
+open|مفتوحة|Open|کراوە
+closed|مغلقة|Closed|داخراو
+privacyTxt|هذا نموذج أولي. تُحفظ البيانات في متصفح جهازك فقط (LocalStorage) ولا تُرسل إلى أي خادم. لا نطلب ولا نخزن بيانات بطاقات الدفع. لا تُرفع محتويات الوثائق بل يُحفظ اسم الملف فقط. يمكنك مسح كل البيانات من «إعادة ضبط البيانات». قبل الإطلاق الحقيقي يلزم إعداد سياسة خصوصية قانونية وخادم آمن.|This is a prototype. Data stays in your browser (LocalStorage) and is not sent to any server. No payment card data is requested or stored. Document contents are not uploaded; only file names are kept. You can erase everything with “Reset demo data”. A legal privacy policy and a secure server are required before a real launch.|ئەمە نموونەیەکی سەرەتاییە. داتاکان تەنها لە وێبگەڕەکەت دەمێننەوە و نانێردرێن بۆ هیچ سێرڤەرێک. زانیاری کارتی بانکی داوا ناکرێت و هەڵناگیرێت. ناوەڕۆکی بەڵگەنامەکان بارناکرێت، تەنها ناوی فایل دەمێنێتەوە. دەتوانیت هەموو داتاکان بسڕیتەوە. پێش بڵاوکردنەوەی ڕاستەقینە سیاسەتی یاسایی و سێرڤەری پارێزراو پێویستە.
+dash|لوحة التحكم|Dashboard|داشبۆرد
+welcome|مرحباً|Welcome|بەخێربێیت
+verified|طبيب موثّق (تجريبي)|Verified doctor (demo)|پزیشکی پشتڕاستکراو (نموونە)
+pendingDoc|بانتظار موافقة الإدارة|Awaiting admin approval|چاوەڕوانی ڕەزامەندی بەڕێوەبەرایەتی
+pendingTxt|لن يظهر ملفك للمرضى ولن تستقبل حجوزات قبل الموافقة. للتجربة: ادخل كإدارة ووافق على الطلب.|Your profile is hidden and you cannot receive bookings until approved. To try it: sign in as Admin and approve.|پرۆفایلەکەت دەرناکەوێت و حجز وەرناگریت تا ڕەزامەندی نەدرێت. بۆ تاقیکردنەوە: وەک بەڕێوەبەر بچۆ ژوورەوە و ڕەزامەندی بدە.
+rejected|مرفوض|Rejected|ڕەتکراوەتەوە
+suspended|موقوف|Suspended|ڕاگیراوە
+approved|معتمد|Approved|پەسەندکراو
+pending|قيد الانتظار|Pending|چاوەڕوان
+myAppts|مواعيدي|Appointments|کاتەکانم
+myApptsNext|مواعيدي القادمة|Upcoming appointments|کاتە داهاتووەکانم
+patients|المرضى|Patients|نەخۆشان
+earnings|إيراداتك|Your earnings|داهاتەکانت
+revenueTab|الأرباح|Earnings|قازانج
+settings|الإعدادات|Settings|ڕێکخستنەکان
+rating|التقييمات|Rating|هەڵسەنگاندن
+allAppts|عرض جميع المواعيد|View all appointments|هەموو کاتەکان
+newPatient|مريض جديد|New patient|نەخۆشی نوێ
+registerDoc|تسجيل طبيب جديد|Register new doctor|تۆمارکردنی پزیشکی نوێ
+existingDoc|الدخول كطبيب تجريبي|Sign in as demo doctor|چوونەژوورەوە وەک پزیشکی تاقیکاری
+fullName|الاسم الكامل|Full name|ناوی تەواو
+spec|التخصص|Specialty|پسپۆڕی
+uploadDocs|رفع الشهادات والوثائق|Upload certificates and documents|بارکردنی بڕوانامە و بەڵگەنامە
+uploadNote|تجريبي: يُحفظ اسم الملف فقط ولا يُرفع إلى أي خادم.|Demo: only the file name is kept; nothing is uploaded.|تاقیکاری: تەنها ناوی فایل هەڵدەگیرێت.
+needDocs|أرفق وثيقة واحدة على الأقل|Attach at least one document|لانیکەم یەک بەڵگەنامە هاوپێچ بکە
+submitReq|إرسال طلب التسجيل|Submit application|ناردنی داواکاری
+myProfile|ملفي الشخصي|My profile|پرۆفایلەکەم
+photo|الصورة الشخصية|Photo|وێنە
+myClinics|عياداتي|My clinics|کلینیکەکانم
+addClinic|إضافة عيادة|Add clinic|زیادکردنی کلینیک
+clinicName|اسم العيادة|Clinic name|ناوی کلینیک
+gov|المحافظة|Governorate|پارێزگا
+area|المنطقة|Area|ناوچە
+lat|خط العرض|Latitude|هێڵی پانی
+lng|خط الطول|Longitude|هێڵی درێژی
+myLoc|استخدم موقعي الحالي|Use my location|شوێنی ئێستام بەکاربهێنە
+locFail|تعذر تحديد الموقع، أدخله يدوياً|Could not get location, enter manually|نەتوانرا شوێن دیاری بکرێت، بە دەست بنووسە
+workDays|أيام الدوام|Working days|ڕۆژانی دەوام
+from|من|From|لە
+to|إلى|To|بۆ
+slotLen|مدة الموعد (دقيقة)|Slot length (min)|ماوەی کات (خولەک)
+cap|عدد المرضى يومياً|Patients per day|ژمارەی نەخۆش لە ڕۆژێکدا
+badTime|وقت الدوام غير صحيح|Invalid working hours|کاتی دەوام هەڵەیە
+overlap|يتداخل الدوام مع عيادة أخرى|Hours overlap with another clinic|دەوام لەگەڵ کلینیکێکی تر تێکدەگیرێت
+depRange|العربون يجب أن يكون بين 10% وأقل من الكشفية|Deposit must be at least 10% and below the fee|پێشەکی دەبێت لانیکەم ١٠٪ و کەمتر لە نرخ بێت
+holidays|أيام العطل|Holidays|ڕۆژانی پشوو
+addHoliday|إضافة يوم عطلة|Add holiday|زیادکردنی پشوو
+holBooked|توجد حجوزات مؤكدة في هذا اليوم|There are confirmed bookings on this day|لەم ڕۆژەدا حجز هەیە
+schedule|الدوام والعطل|Schedule and holidays|دەوام و پشووەکان
+manage|إدارة المواعيد|Manage appointments|بەڕێوەبردنی کاتەکان
+searchBk|ابحث برقم الحجز أو الاسم أو الهاتف|Search by number, name or phone|گەڕان بە ژمارە، ناو یان مۆبایل
+scan|مسح QR|Scan QR|سکانکردنی QR
+startCam|تشغيل الكاميرا|Start camera|کردنەوەی کامێرا
+noCam|المسح بالكاميرا غير مدعوم هنا. أدخل رقم الحجز أو اختره.|Camera scanning is not supported here. Enter or pick the booking.|سکان بە کامێرا پشتگیری ناکرێت. ژمارەکە بنووسە یان هەڵیبژێرە.
+pickBk|أو اختر حجزاً للمحاكاة|Or pick a booking to simulate|یان حجزێک هەڵبژێرە
+confirmArr|تأكيد وصول المريض|Confirm arrival|دڵنیاکردنەوەی گەیشتن
+arrOk|تم تأكيد وصول المريض|Patient arrival confirmed|گەیشتنی نەخۆش دڵنیاکرایەوە
+bkNotFound|لم يُعثر على حجز بهذا الرقم|No booking with this number|حجز نەدۆزرایەوە
+bkNotValid|هذا الحجز لا يمكن تأكيده|This booking cannot be checked in|ئەم حجزە ناتوانرێت دڵنیابکرێتەوە
+notToday|موعد هذا الحجز ليس اليوم. تأكيد على أي حال؟|This booking is not for today. Confirm anyway?|کاتی ئەم حجزە ئەمڕۆ نییە. دڵنیا دەکەیتەوە؟
+markDone|إنهاء الكشف|Mark completed|تەواوکردن
+gross|مجموع الكشفيات|Total fees|کۆی نرخەکان
+commission|عمولة المنصة|Platform commission|کۆمسیۆنی پلاتفۆرم
+net|صافي مستحقاتك|Your net earnings|داهاتی پوختت
+online|المدفوع عبر المنصة|Paid via platform|دراو لە ڕێگەی پلاتفۆرم
+cash|المتبقي يُحصّل في العيادة|Collected at clinic|لە کلینیک وەردەگیرێت
+payoutAvail|المتاح للتحويل|Available for payout|بەردەست بۆ گواستنەوە
+reqPayout|طلب تحويل المستحقات|Request payout|داوای گواستنەوە
+noPayout|لا يوجد مبلغ متاح للتحويل|Nothing available to transfer|هیچ بڕێک بەردەست نییە
+payouts|طلبات التحويل|Payout requests|داواکانی گواستنەوە
+transferred|تم التحويل (تجريبي)|Transferred (demo)|گوازرایەوە (نموونە)
+freeSub|الاشتراك للأطباء مجاني|Free subscription for doctors|بەشداری پزیشکان بەخۆڕاییە
+adminPanel|لوحة الإدارة|Admin panel|پانێڵی بەڕێوەبردن
+overview|الصفحة الرئيسية والإحصائيات|Overview and statistics|ئامارەکان
+totalDocs|الأطباء|Doctors|پزیشکان
+totalBk|الحجوزات|Bookings|حجزەکان
+revenue|الإيرادات|Revenue|داهات
+platRev|إيرادات المنصة (العمولة)|Platform revenue (commission)|داهاتی پلاتفۆرم (کۆمسیۆن)
+bkStats|إحصائيات الحجوزات|Booking statistics|ئاماری حجزەکان
+reports|التقارير المالية|Financial reports|ڕاپۆرتی دارایی
+docMgmt|إدارة الأطباء|Manage doctors|بەڕێوەبردنی پزیشکان
+patMgmt|إدارة المرضى|Manage patients|بەڕێوەبردنی نەخۆشان
+specMgmt|إدارة التخصصات|Manage specialties|بەڕێوەبردنی پسپۆڕییەکان
+locMgmt|المحافظات والمناطق|Governorates and areas|پارێزگا و ناوچەکان
+clMgmt|إدارة العيادات|Manage clinics|بەڕێوەبردنی کلینیکەکان
+bkMgmt|إدارة الحجوزات|Manage bookings|بەڕێوەبردنی حجزەکان
+payMgmt|إدارة المدفوعات|Payments|پارەدانەکان
+refMgmt|إدارة الاستردادات|Refunds|گەڕاندنەوەی پارە
+comMgmt|إدارة العمولات|Commissions|کۆمسیۆنەکان
+revMgmt|إدارة التقييمات|Manage reviews|بەڕێوەبردنی هەڵسەنگاندن
+cmpMgmt|إدارة الشكاوى|Manage complaints|بەڕێوەبردنی سکاڵا
+sendNotif|إرسال الإشعارات|Send notifications|ناردنی ئاگادارکردنەوە
+platSet|إعدادات المنصة|Platform settings|ڕێکخستنی پلاتفۆرم
+auditLog|سجل التغييرات|Audit log|تۆماری گۆڕانکارییەکان
+newReqs|طلبات جديدة|New requests|داواکاری نوێ
+allDocs|جميع الأطباء|All doctors|هەموو پزیشکان
+approve|موافقة|Approve|ڕەزامەندی
+reject|رفض|Reject|ڕەتکردنەوە
+suspend|إيقاف|Suspend|ڕاگرتن
+activate|تفعيل|Activate|چالاککردن
+block|حظر|Block|بلۆککردن
+unblock|رفع الحظر|Unblock|لابردنی بلۆک
+blocked|محظور|Blocked|بلۆککراو
+blockedMsg|هذا الحساب محظور من الإدارة|This account is blocked by admin|ئەم هەژمارە بلۆککراوە
+hide|إخفاء|Hide|شاردنەوە
+show|إظهار|Show|پیشاندان
+hidden|مخفي|Hidden|شاراوە
+nameAr|الاسم بالعربية|Arabic name|ناو بە عەرەبی
+nameEn|الاسم بالإنجليزية|English name|ناو بە ئینگلیزی
+nameKu|الاسم بالكردية|Kurdish name|ناو بە کوردی
+inUse|لا يمكن الحذف لوجود بيانات مرتبطة|Cannot delete: linked data exists|ناتوانرێت بسڕدرێتەوە، داتای بەستراوە هەیە
+refundAmt|مبلغ الاسترداد|Refund amount|بڕی گەڕاندنەوە
+refunded|تم الاسترداد (تجريبي)|Refunded (demo)|گەڕێندرایەوە (نموونە)
+comRate|نسبة العمولة %|Commission rate %|ڕێژەی کۆمسیۆن ٪
+comNote|تطبق النسبة الجديدة على الحجوزات القادمة فقط. رسوم بوابة الدفع تتحملها المنصة من حصتها.|The new rate applies to new bookings only. Gateway fees are borne by the platform from its share.|ڕێژە نوێیەکە تەنها بۆ حجزە نوێیەکانە. کرێی دەروازەی پارەدان لە پشکی پلاتفۆرمە.
+docsDue|مستحقات الأطباء|Doctors' share|پشکی پزیشکان
+last30|آخر 30 يوم|Last 30 days|دوایین ٣٠ ڕۆژ
+last90|آخر 90 يوم|Last 90 days|دوایین ٩٠ ڕۆژ
+allTime|كل الفترة|All time|هەموو کات
+exportCsv|تصدير CSV|Export CSV|هەناردەکردنی CSV
+target|المستلمون|Recipients|وەرگران
+platName|رقم الدعم|Support number|ژمارەی پشتگیری
+docList|الوثائق|Documents|بەڵگەنامەکان
+newBkN|حجز جديد|New booking|حجزی نوێ
+cancelN|تم إلغاء الحجز|Booking cancelled|حجز هەڵوەشایەوە
+approvedN|تمت الموافقة على حسابك|Your account was approved|هەژمارەکەت پەسەند کرا
+rejectedN|تم رفض طلبك|Your application was rejected|داواکارییەکەت ڕەتکرایەوە
+refundN|تمت الموافقة على الاسترداد (تجريبي)|Refund approved (demo)|گەڕاندنەوە پەسەند کرا (نموونە)
+replyN|تم الرد على رسالتك|Your message got a reply|وەڵامی نامەکەت درایەوە
+payoutN|تم تنفيذ طلب التحويل (تجريبي)|Payout processed (demo)|داوای گواستنەوە جێبەجێ کرا (نموونە)
+demoData|بيانات تجريبية|Demo data|داتای نموونەیی
+`;
+const T={};
+DICT.trim().split('\n').forEach(l=>{const [k,...v]=l.split('|');T[k]=v});
+const DAYS=[['الأحد','Sun','یەکشەممە'],['الاثنين','Mon','دووشەممە'],['الثلاثاء','Tue','سێشەممە'],['الأربعاء','Wed','چوارشەممە'],['الخميس','Thu','پێنجشەممە'],['الجمعة','Fri','هەینی'],['السبت','Sat','شەممە']];
+const MONTHS=[['كانون الثاني','January','کانوونی دووەم'],['شباط','February','شوبات'],['آذار','March','ئازار'],['نيسان','April','نیسان'],['أيار','May','ئایار'],['حزيران','June','حوزەیران'],['تموز','July','تەمووز'],['آب','August','ئاب'],['أيلول','September','ئەیلوول'],['تشرين الأول','October','تشرینی یەکەم'],['تشرين الثاني','November','تشرینی دووەم'],['كانون الأول','December','کانوونی یەکەم']];
+/* ===== الأيقونات (SVG مدمجة، تعمل دون إنترنت) ===== */
+const P={back:'M19 12H5M12 5l-7 7 7 7',home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',doc:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',heart:'M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.500 4.500 0 018 3c0 6-8 11-8 11z',user:'M12 11a4 4 0 100-8 4 4 0 000 8zM5 21v-2a5 5 0 015-5h4a5 5 0 015 5v2',pin:'M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',check:'M5 13l4 4L19 7',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',bell:'M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4',menu:'M4 6h16M4 12h16M4 18h16',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',money:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6z',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6',moon:'M20 14A8 8 0 1110 4a7 7 0 0010 10z',globe:'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',help:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9a2.500 2.500 0 113.500 2.300c-.8.400-1 1-1 1.700M12 17h.01',flag:'M5 21V4h13l-2 4 2 4H5',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',out:'M9 4H5v16h4M14 8l4 4-4 4M18 12H9',star:'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'};
+const ic=(n,s=24,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const logo=(s=130)=>`<svg width="${s}" height="${s}" viewBox="0 0 120 120" role="img" aria-label="TABEEBAK"><path d="M60 104C24 80 10 60 10 40 10 24 22 12 37 12c10 0 18 5 23 13 5-8 13-13 23-13 15 0 27 12 27 28 0 20-14 40-50 64z" fill="#1769AA"/><path d="M22 52h18l7-18 11 34 9-24 5 8h12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 52v24c0 20-30 24-34 8" fill="none" stroke="#2386D1" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="52" r="9" fill="#fff" stroke="#2386D1" stroke-width="5"/></svg>`;
+
+/* ===== الإعداد (المفتاح العام فقط؛ الحماية من قاعدة البيانات) ===== */
+const CFG={url:window.TBK_URL||'https://ymvlzsamkmeohzgocnhi.supabase.co',key:'sb_publishable_7GVqd_KBDgrsn9KXAEqk6w_9fjs-e3i'};
+const MORE=`
+email|البريد الإلكتروني|Email|ئیمەیڵ
+password|كلمة المرور (8 أحرف على الأقل)|Password (8+ characters)|وشەی نهێنی (لانیکەم ٨ پیت)
+signup|إنشاء حساب|Create account|دروستکردنی هەژمار
+haveAcc|عندي حساب|I have an account|هەژمارم هەیە
+needLogin|سجّل الدخول حتى تكمل|Sign in to continue|بۆ بەردەوامبوون بچۆ ژوورەوە
+checkMail|أرسلنا رابط تأكيد إلى بريدك. إذا لم تجده، ابحث في «غير المرغوب» و«المهملات».|We emailed you a confirmation link. If you can't find it, check Spam and Trash.|لینکی دڵنیاکردنەوە بۆ ئیمەیڵەکەت نێردرا. ئەگەر نەتدۆزییەوە، سەیری سپام و سەبەتەی خۆڵ بکە.
+forgot|نسيت كلمة المرور؟|Forgot password?|وشەی نهێنیت لەبیرچووە؟
+resetTitle|استرجاع كلمة المرور|Reset password|گەڕاندنەوەی وشەی نهێنی
+sendLink|أرسل رابط الاسترجاع|Send reset link|ناردنی لینکی گەڕاندنەوە
+resetSent|إذا كان البريد مسجلاً ستصلك رسالة. ابحث في «غير المرغوب» و«المهملات» أيضاً.|If this email is registered you will get a message. Check Spam and Trash too.|ئەگەر ئیمەیڵەکە تۆمارکرابێت نامەت پێدەگات. سەیری سپام و سەبەتەی خۆڵیش بکە.
+resend|لم تصلك رسالة التأكيد؟ أعد الإرسال|No confirmation email? Send again|نامەی دڵنیاکردنەوەت پێنەگەیشت؟ دووبارە بینێرە
+resent|أرسلنا الرسالة مرة أخرى. ابحث في «غير المرغوب» و«المهملات» أيضاً.|Sent again. Check Spam and Trash too.|دووبارە نێردرا. سەیری سپام و سەبەتەی خۆڵیش بکە.
+newPass|كلمة المرور الجديدة|New password|وشەی نهێنی نوێ
+newPass2|أعد كتابة كلمة المرور|Repeat the password|وشەی نهێنی دووبارە بنووسەوە
+passDiff|كلمتا المرور غير متطابقتين|The passwords do not match|وشە نهێنییەکان وەک یەک نین
+passSaved|تغيّرت كلمة المرور. سجّل الدخول بها.|Password changed. Sign in with it.|وشەی نهێنی گۆڕدرا. پێی بچۆ ژوورەوە.
+samePass|اختر كلمة مرور تختلف عن القديمة|Choose a password different from the old one|وشەیەکی نهێنی جیاواز لە کۆنەکە هەڵبژێرە
+mailOk|تم تأكيد بريدك. سجّل الدخول الآن.|Your email is confirmed. Sign in now.|ئیمەیڵەکەت دڵنیاکرایەوە. ئێستا بچۆ ژوورەوە.
+linkBad|رابط التأكيد منتهي أو مستخدم. جرّب تسجيل الدخول.|This link has expired or was already used. Try signing in.|ئەم لینکە بەسەرچووە یان بەکارهاتووە. هەوڵی چوونەژوورەوە بدە.
+badLogin|البريد أو كلمة المرور غير صحيحة|Wrong email or password|ئیمەیڵ یان وشەی نهێنی هەڵەیە
+exists|هذا البريد مسجّل مسبقاً|This email is already registered|ئەم ئیمەیڵە پێشتر تۆمارکراوە
+badEmail|بريد إلكتروني غير صحيح|Invalid email|ئیمەیڵ هەڵەیە
+weak|كلمة المرور ضعيفة|Weak password|وشەی نهێنی لاوازە
+netErr|تعذر الاتصال بالخادم. تحقق من الإنترنت.|Cannot reach the server. Check your connection.|پەیوەندی بە سێرڤەرەوە نەکرا.
+genErr|حدث خطأ، حاول مجدداً|Something went wrong, try again|هەڵەیەک ڕوویدا، دووبارە هەوڵبدە
+retry|إعادة المحاولة|Retry|دووبارە هەوڵبدە
+rate_limit|محاولات كثيرة، انتظر قليلاً|Too many attempts, wait a moment|هەوڵی زۆر، کەمێک چاوەڕێبە
+payClinic|الدفع في العيادة|Pay at the clinic|پارەدان لە کلینیک
+payClinicNote|الدفع الإلكتروني غير متاح حالياً. تدفع الكشفية في العيادة.|Online payment is not available yet. You pay at the clinic.|پارەدانی ئۆنلاین هێشتا بەردەست نییە. لە کلینیک پارە دەدەیت.
+tooMany|لديك 3 حجوزات قادمة، لا يمكنك حجز المزيد|You already have 3 upcoming bookings|٣ حجزی داهاتووت هەیە
+reviewer|مراجع|Patient|نەخۆش
+did_review|تم تقييم هذا الموعد سابقاً|Already reviewed|پێشتر هەڵسەنگێنراوە
+new_booking|حجز جديد|New booking|حجزی نوێ
+doctor_request|طلب تسجيل طبيب|Doctor application|داواکاری پزیشک
+cannotCancel|لا يمكن إلغاء هذا الحجز|This booking cannot be cancelled|ناتوانرێت هەڵبوەشێتەوە
+privacyLive|تُحفظ بيانات حسابك وحجوزاتك (الاسم والهاتف والبريد) على خادم التطبيق. لا يرى حجزك إلا أنت والطبيب المعني وإدارة المنصة. لا نطلب بيانات بطاقات الدفع. للاستفسار أو طلب حذف حسابك استخدم «الدعم الفني».|Your account and booking data (name, phone, email) are stored on the app server. Only you, the doctor concerned and the platform admin can see a booking. No card data is requested. To ask a question or delete your account, use Support.|زانیاری هەژمار و حجزەکانت (ناو، مۆبایل، ئیمەیڵ) لە سێرڤەری ئەپ هەڵدەگیرێن. تەنها تۆ و پزیشک و بەڕێوەبەرایەتی حجزەکە دەبینن. زانیاری کارت داوا ناکرێت. بۆ سڕینەوەی هەژمار «پشتگیری» بەکاربهێنە.
+`;
+MORE.trim().split('\n').forEach(l=>{const [k,...v]=l.split('|');T[k]=v});
+
+/* ===== الحالة ===== */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+let PF=store.get('tbk_prefs',{lang:'ar',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',big:false,gov:'bas',area:0,spec:''});
+let SS=store.get('tbk_adm_session',null);
+const savePrefs=()=>store.set('tbk_prefs',PF);
+const D={govs:[],areas:[],specs:[],settings:{}};
+let shown=null,V={},A={},hist=[],cur={r:'splash',p:{}},seq=0,html={};
+
+/* ===== الاتصال بالخادم ===== */
+class ApiErr extends Error{}
+function setSession(j){SS=j&&j.access_token?{access:j.access_token,refresh:j.refresh_token,uid:j.user.id,email:j.user.email,exp:Date.now()+(j.expires_in-60)*1000}:null;store.set('tbk_adm_session',SS)}
+let refreshing=null;
+async function raw(path,{method='GET',body,token,headers={}}={}){
+  let r;try{r=await fetch(CFG.url+path,{method,headers:{apikey:CFG.key,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{}),...headers},body:body?JSON.stringify(body):undefined})}
+  catch(_){throw new ApiErr('netErr')}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(_){}
+  if(!r.ok){const x=new ApiErr((j&&(j.message||j.msg||j.error_description||j.error_code||j.error))||'genErr');x.status=r.status;x.code=j&&(j.error_code||j.code);throw x}
+  return j;
+}
+async function api(path,o={}){
+  if(SS&&Date.now()>SS.exp){
+    refreshing=refreshing||raw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SS.refresh}})
+      .then(setSession).catch(e=>{if(e.status>=400&&e.status<500)setSession(null)}).finally(()=>refreshing=null);
+    await refreshing;
+  }
+  return raw(path,{...o,token:SS?.access});
+}
+const get=(t,q='')=>api(`/rest/v1/${t}?${q}`);
+const rpc=(f,b)=>api(`/rest/v1/rpc/${f}`,{method:'POST',body:b});
+const ins=(t,b)=>api(`/rest/v1/${t}`,{method:'POST',body:b,headers:{Prefer:'return=minimal'}});
+const patch=(t,q,b)=>api(`/rest/v1/${t}?${q}`,{method:'PATCH',body:b,headers:{Prefer:'return=minimal'}});
+const remove=(t,q)=>api(`/rest/v1/${t}?${q}`,{method:'DELETE'});
+const ERR={SLOT_NOT_AVAILABLE:'slotTaken',DUPLICATE_TIME:'dupTime',TOO_MANY_UPCOMING:'tooMany',BLOCKED:'blockedMsg',BAD_PHONE:'badPhone',NAME_REQUIRED:'reqField',LOGIN_REQUIRED:'needLogin',CANNOT_CANCEL:'cannotCancel',invalid_credentials:'badLogin',user_already_exists:'exists',weak_password:'weak',email_not_confirmed:'checkMail',over_email_send_rate_limit:'rate_limit',over_request_rate_limit:'rate_limit',email_address_invalid:'badEmail',same_password:'samePass'};
+function fail(e){console.warn(e);if((e.code==='email_not_confirmed'||e.message==='email_not_confirmed')&&cur.r==='auth')setTimeout(render);const k=ERR[e.message]||ERR[e.code]||(e.message==='netErr'?'netErr':e.code==='23505'?'did_review':'genErr');toast(t(k),true)}
+
+/* ===== أدوات ===== */
+const li=()=>Math.max(0,['ar','en','ku'].indexOf(PF.lang));
+const t=k=>T[k]?T[k][li()]:k;
+const L=x=>Array.isArray(x)?(x[li()]||x[0]):(x??'');
+const tn=o=>o?(o['name_'+PF.lang]||o.name_ar):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(n,d)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const bagNow=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Baghdad'}).replace(' ','T');
+const today=()=>bagNow().slice(0,10);
+const nf=n=>Math.round(n).toLocaleString('en-US');
+const money=n=>`<span class="ltr">${nf(n)}</span> ${t('iqd')}`;
+const fDate=s=>{const d=new Date(s.slice(0,10)+'T12:00');return `${L(DAYS[d.getDay()])} ${d.getDate()} ${L(MONTHS[d.getMonth()])} ${d.getFullYear()}`};
+const fTime=s=>{const [h,m]=s.split(':').map(Number);return `<span class="ltr">${(h%12)||12}:${pad(m)}</span> ${L(h<12?['ص','AM','پ.ن']:['م','PM','د.ن'])}`};
+const gov=id=>D.govs.find(g=>g.id===id);
+const areaN=id=>tn(D.areas.find(a=>a.id===+id));
+const specN=id=>tn(D.specs.find(s=>s.id===id));
+function toast(m,isErr){const d=document.createElement('div');if(isErr)d.className='err';d.setAttribute('role','status');d.textContent=m;const b=document.getElementById('toast');b.appendChild(d);while(b.children.length>2)b.firstChild.remove();setTimeout(()=>d.remove(),Math.max(3500,m.length*110))}
+const close=()=>{document.getElementById('modal').innerHTML=''};
+const modal=h=>{document.getElementById('modal').innerHTML=`<div class="ov"><div role="dialog" aria-modal="true">${h}</div></div>`};
+let yes=null;A.yes=()=>{const f=yes;close();f&&f()};A.close=close;
+const ask=(m,f)=>{yes=f;modal(`<h2 class="center">${esc(m)}</h2><div class="g2">${btn('yes',t('confirm'))}${btn('close',t('cancel'),'','sec')}</div>`)};
+let working=false;
+async function run(fn){if(working)return;working=true;modal(`<div class="center"><div class="spin"></div><b>${t('loading')}</b></div>`);try{await fn();if(document.querySelector('#modal .spin'))close()}catch(e){close();fail(e)}finally{working=false}}
+const btn=(a,l,v='',c='')=>`<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}">${l}</button>`;
+const fld=(n,l,v='',ty='text',x='')=>`<label class="fld"><span>${l}</span><input name="${n}" type="${ty}" value="${esc(v)}" ${x}></label>`;
+const area=(n,l)=>`<label class="fld"><span>${l}</span><textarea name="${n}" maxlength="600"></textarea></label>`;
+const form=()=>{const o={};document.querySelectorAll('#root input,#root textarea,#modal textarea').forEach(x=>o[x.name]=x.value.trim());return o};
+const tabs=(a,c,list)=>`<div class="tabs">${list.map(([v,n])=>`<button class="${v===c?'on':''}" data-a="${a}" data-v="${v}">${n}</button>`).join('')}</div>`;
+const kv=(k,v)=>`<div class="kv"><span class="mut">${k}</span><b>${v}</b></div>`;
+const emptyBox=(m,b='')=>`<div class="card center stack"><div style="color:var(--mut)">${ic('list',44)}</div><b>${m||t('empty')}</b>${b}</div>`;
+const chip=s=>`<span class="chip ${({confirmed:'ok',arrived:'ok',cancelled:'bad',pending_payment:'warn',open:'warn',closed:'ok'})[s]||''}">${t(s==='pending_payment'?'pending':s)}</span>`;
+const avatar=(d,lg)=>d.photo_url&&/^https:/.test(d.photo_url)?`<img class="av ${lg?'lg':''}" src="${esc(d.photo_url)}" alt="">`:`<div class="av ${lg?'lg':''}">${esc(d.full_name.replace(/^(د\.|Dr\.)\s*/,'').charAt(0))}</div>`;
+const stars=d=>d.rating_count?`<span class="stars">★ ${(+d.rating_avg).toFixed(1)}</span> <span class="mut">(${d.rating_count})</span>`:`<span class="chip">${t('newDoc')}</span>`;
+
+let authMode='in',lastMail='',recoveryToken='';
+const appUrl=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
+const back2app=()=>appUrl()?'?redirect_to='+encodeURIComponent(appUrl()):'';
+const mailBox=()=>fld('mail',t('email')+' *',lastMail,'email','dir="ltr" autocomplete="email"');
+V.newpass=()=>({title:t('resetTitle'),body:`<div class="narrow card">${fld('np1',t('newPass')+' *','','password','dir="ltr" autocomplete="new-password"')}${fld('np2',t('newPass2')+' *','','password','dir="ltr" autocomplete="new-password"')}${btn('savePass',t('save'),'','w')}</div>`});
+V.auth=()=>authMode==='forgot'?{title:t('resetTitle'),body:`<div class="narrow card">${mailBox()}${btn('sendReset',t('sendLink'),'','w')}<button class="link" data-a="mode" data-v="in">${t('login')}</button></div>`}:({title:t(authMode==='in'?'login':'signup'),body:`<div class="narrow stack">${cur.r!=='auth'?`<div class="note">${t('needLogin')}</div>`:''}${tabs('mode',authMode,[['in',t('haveAcc')],['up',t('signup')]])}
+  <div class="card">${authMode==='up'?fld('full',t('fullName')+' *','','text','maxlength="60" autocomplete="name"'):''}${fld('mail',t('email')+' *',lastMail,'email','dir="ltr" autocomplete="email"')}${fld('pass',t('password')+' *','','password','dir="ltr" autocomplete="'+(authMode==='in'?'current':'new')+'-password"')}
+  <button class="btn w" data-a="submitAuth">${t(authMode==='in'?'login':'signup')}</button>${authMode==='in'?`<button class="link" data-a="mode" data-v="forgot">${t('forgot')}</button>${lastMail?`<button class="link" data-a="resendMail">${t('resend')}</button>`:''}`:''}</div></div>`});
+const validMail=()=>{const m=form().mail;if(!/^\S+@\S+\.\S+$/.test(m)){toast(t('badEmail'),true);return ''}return lastMail=m};
+A.sendReset=()=>{const m=validMail();if(m)run(async()=>{await raw('/auth/v1/recover'+back2app(),{method:'POST',body:{email:m}});close();authMode='in';render();toast(t('resetSent'))})};
+A.resendMail=()=>{const m=validMail();if(m)run(async()=>{await raw('/auth/v1/resend'+back2app(),{method:'POST',body:{type:'signup',email:m}});close();toast(t('resent'))})};
+A.savePass=()=>{const f=form();if(f.np1.length<8)return toast(t('weak'),true);if(f.np1!==f.np2)return toast(t('passDiff'),true);
+  run(async()=>{await raw('/auth/v1/user',{method:'PUT',token:recoveryToken,body:{password:f.np1}});recoveryToken='';setSession(null);close();authMode='in';hist=[{r:'home',p:{}}];cur={r:'auth',p:{}};render();toast(t('passSaved'))})};
+A.mode=v=>{authMode=v;render()};
+A.submitAuth=()=>{const f=form();
+  if(!f.mail||!f.pass||(authMode==='up'&&!f.full))return toast(t('reqField'),true);
+  if(!/^\S+@\S+\.\S+$/.test(f.mail))return toast(t('badEmail'),true);
+  if(authMode==='up'&&f.pass.length<8)return toast(t('weak'),true);
+  lastMail=f.mail;
+  run(async()=>{
+    const j=authMode==='in'?await raw('/auth/v1/token?grant_type=password',{method:'POST',body:{email:f.mail,password:f.pass}})
+      :await raw('/auth/v1/signup'+back2app(),{method:'POST',body:{email:f.mail,password:f.pass,data:{full_name:f.full}}});
+    if(!j.access_token){authMode='in';close();render();
+      /* Supabase يرجّع مستخدماً بلا هويات إذا كان البريد مسجلاً ومؤكداً */
+      const ids=(j.user||j).identities;return Array.isArray(ids)&&!ids.length?toast(t('exists'),true):toast(t('checkMail'))}
+    setSession(j);close();if(cur.r==='auth')back();else render();
+  });
+};
+const AM=`
+admT|تطبيق الإدارة|Admin app|ئەپی بەڕێوەبردن
+notAdmin|هذا الحساب ليس حساب إدارة|This account is not an admin account|ئەم هەژمارە بەڕێوەبەر نییە
+moreT|المزيد|More|زیاتر
+todayN|مواعيد اليوم|Today's bookings|حجزەکانی ئەمڕۆ
+totalN|كل الحجوزات|All bookings|هەموو حجزەکان
+openCmp|شكاوى ورسائل مفتوحة|Open messages|نامە کراوەکان
+com30|عمولة آخر 30 يوم|Commission, last 30 days|کۆمیسیۆنی ٣٠ ڕۆژ
+comAll|مجموع العمولة|Total commission|کۆی کۆمیسیۆن
+call|اتصال|Call|پەیوەندی
+viewF|عرض|View|بینین
+openF|فتح الملف|Open file|کردنەوەی فایل
+noDocs2|لم يرفع وثائق|No documents uploaded|هیچ بەڵگەنامەیەک نییە
+searchT|ابحث…|Search…|بگەڕێ…
+noClinic|لم يضف عيادة|No clinic added|کلینیک زیاد نەکراوە
+stopC|إيقاف الحجز|Pause bookings|ڕاگرتنی حجز
+startC|تفعيل الحجز|Resume bookings|چالاککردن
+doctorL|الطبيب|Doctor|پزیشک
+doneN|منجزة|Completed|تەواوبوو
+owes|مدين للمنصة|Owes the platform|قەرزاری پلاتفۆرم
+dueTo|مستحق له|Due to doctor|شایانی پزیشک
+markPaid|تم التحويل|Mark as paid|نێردرا
+noMoney|لا توجد حركة مالية بعد|No financial activity yet|هیچ جوڵەیەکی دارایی نییە
+csv|تنزيل الحجوزات (Excel/CSV)|Export bookings (CSV)|داگرتنی حجزەکان
+closeMsg|إغلاق بدون رد|Close without reply|داخستن بەبێ وەڵام
+replied|تم الرد على رسالتك|Your message was answered|وەڵامی نامەکەت درایەوە
+addSpec|إضافة تخصص|Add specialty|زیادکردنی پسپۆڕی
+addArea|إضافة منطقة|Add area|زیادکردنی ناوچە
+allU|الكل|Everyone|هەمووان
+onlyPat|المرضى|Patients|نەخۆشەکان
+onlyDoc|الأطباء|Doctors|پزیشکەکان
+comErr|النسبة بين 0 و 10|Rate must be 0–10|ڕێژە ٠ تا ١٠
+noPhone|بدون رقم|No phone|بێ ژمارە
+cancelAsk|إلغاء هذا الحجز؟|Cancel this booking?|هەڵوەشاندنەوەی حجز؟
+`;
+AM.trim().split('\n').forEach(l=>{const [k,...v]=l.split('|');T[k]=v});
+
+/* ===== البداية ===== */
+V.auth=()=>authMode==='forgot'?{title:t('resetTitle'),body:`<div class="narrow card">${mailBox()}${btn('sendReset',t('sendLink'),'','w')}<button class="link" data-a="mode" data-v="in">${t('login')}</button></div>`}:{title:t('login'),body:`<div class="narrow card">${mailBox()}${fld('pass',t('password')+' *','','password','dir="ltr" autocomplete="current-password"')}${btn('submitAuth',t('login'),'','w')}<button class="link" data-a="mode" data-v="forgot">${t('forgot')}</button></div>`};
+const NAV=[['home','home','home'],['doctors','user','totalDocs'],['appts','cal','totalBk'],['money','list','revenueTab'],['more','list','moreT']];
+let isAdm=null;
+function go(r,p={}){hist.push(cur);cur={r,p};close();render();scrollTo(0,0)}
+function back(){close();cur=hist.pop()||{r:'home',p:{}};render();scrollTo(0,0)}
+A.go=v=>go(v);A.back=back;A.tab=v=>{if(cur.r===v)return;hist=[];cur={r:v,p:{}};render()};
+const langBar=()=>tabs('lang',PF.lang,[['ar','العربية'],['en','English'],['ku','کوردی']]);
+A.lang=v=>{PF.lang=v;savePrefs();render()};
+A.theme=()=>{PF.theme=PF.theme==='dark'?'light':'dark';savePrefs();render()};
+A.big=()=>{PF.big=!PF.big;savePrefs();render()};
+async function render(){
+  const n=++seq,h=document.documentElement,el=document.getElementById('root');
+  h.lang=PF.lang==='ku'?'ckb':PF.lang;h.dir=PF.lang==='en'?'ltr':'rtl';h.dataset.theme=PF.theme;h.classList.toggle('big',PF.big);document.title=t('admT')+' – TABEEBAK';
+  if(!SS){isAdm=null;if(cur.r!=='newpass'&&cur.r!=='auth'){cur={r:'auth',p:{}};hist=[]}}
+  const gate=!SS||cur.r==='newpass';
+  const frame=(title,body)=>{el.innerHTML=`<div class="app"><header class="top">${gate||!hist.length?'<span class="ib"></span>':`<button class="ib" data-a="back" aria-label="${t('back')}">${ic('back',28)}</button>`}<h1 dir="auto">${title}</h1><span class="ib"></span></header><main class="main">${body}</main>${gate||!isAdm?'':`<nav class="bnav">${NAV.map(([k,i,l])=>`<button class="${cur.r===k?'on':''}" data-a="tab" data-v="${k}">${ic(i,26)}<span>${t(l)}</span></button>`).join('')}</nav>`}</div>`;if(shown!==cur&&title!==t('loading')){shown=cur;scrollTo(0,0)}};
+  const timer=setTimeout(()=>n===seq&&frame(t('loading'),'<br><div class="spin"></div>'),250);
+  try{
+    let v;
+    if(gate){v=await V[cur.r](cur.p);if(cur.r==='auth')v.body=`<div class="narrow center stack">${langBar()}${logo(90)}<h2>${t('admT')}</h2></div>`+v.body}
+    else{
+      if(!isAdm)isAdm=(await rpc('is_admin',{}))===true;
+      if(n!==seq)return;
+      v=isAdm?await V[cur.r](cur.p):{title:t('admT'),body:emptyBox(t('notAdmin'),btn('logoutNow',t('logout'),'','w'))};
+    }
+    if(n===seq){frame(v.title,v.body);v.after&&v.after()}
+  }catch(e){console.warn(e);if(e.status===401)setSession(null);if(n===seq)frame(t('admT'),emptyBox(t(e.message==='netErr'?'netErr':'genErr'),btn('again',t('retry'))+btn('logoutNow',t('logout'),'','sec')))}
+  finally{clearTimeout(timer)}
+}
+A.again=()=>render();
+const doLogout=async()=>{try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(_){}setSession(null);isAdm=null;hist=[];authMode='in';cur={r:'auth',p:{}};render()};
+A.logoutNow=()=>run(doLogout);
+A.logout=()=>ask(t('logout')+' — '+t('sure'),()=>run(doLogout));
+
+/* ===== أدوات الإدارة ===== */
+const vals=()=>{const o={};document.querySelectorAll('#root input,#root textarea,#root select,#modal textarea').forEach(x=>{if(x.name)o[x.name]=x.value.trim()});return o};
+const num=s=>+String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(/[,،\s]/g,'');
+const sel=(n,l,opts,v)=>`<label class="fld"><span>${l}</span><select name="${n}">${opts.map(([k,x])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+/* يجلب كل الصفوف: Supabase يحدد 1000 صف لكل طلب */
+async function all(table,q){const out=[];for(let off=0;;off+=1000){const r=await get(table,`${q}&limit=1000&offset=${off}`);out.push(...r);if(r.length<1000)return out}}
+const act=(fn,msg='saved',after)=>run(async()=>{await fn();close();toast(t(msg));after?after():render()});
+const item=(a,v,i,l,end='')=>`<button class="opt" data-a="${a}" data-v="${v}"><span class="pin">${ic(i)}</span><span class="grow">${l}</span>${end}</button>`;
+const tel=p=>p?`<a class="btn sec w" href="tel:${esc(p)}">${t('call')} <span class="ltr">${esc(p)}</span></a>`:'';
+const stat=(v,l,to='')=>`<${to?`button data-a="tab" data-v="${to}"`:'div'} class="card center" style="font:inherit;color:inherit;border:0"><h2>${v}</h2><div>${l}</div></${to?'button':'div'}>`;
+const dName=id=>esc(DR.find(d=>d.id===id)?.full_name||'');
+let DR=[],AP=[],CL=[],PR=[],PO=[],drTab='pending',apTab='up',Q='';
+const loadDr=()=>all('doctors','select=*&order=created_at.desc');
+const loadAp=()=>all('appointments','select=*&order=starts_at.desc');
+const chipD=s=>`<span class="chip ${({approved:'ok',pending:'warn',rejected:'bad',suspended:'bad'})[s]}">${t(s)}</span>`;
+const search=()=>`<div class="search">${ic('search')}<input class="inp" data-in="q" value="${esc(Q)}" placeholder="${t('searchT')}"></div>`;
+const LIST={};
+const listBox=k=>`<div class="stack" id="list" data-l="${k}">${LIST[k]()}</div>`;
+const has=s=>!Q||s.toLowerCase().includes(Q.toLowerCase());
+
+/* ===== الإحصائيات ===== */
+V.home=async()=>{const [dr,ap,pr,cm]=await Promise.all([loadDr(),loadAp(),all('profiles','select=id,role&order=id.asc'),all('complaints','select=id,status&status=eq.open&order=id.asc')]);
+  DR=dr;const td=today(),m=iso(addDays(-30,new Date(td+'T12:00'))),ok=ap.filter(a=>['arrived','done'].includes(a.status)),sum=l=>l.reduce((s,a)=>s+a.commission,0),pend=dr.filter(d=>d.status==='pending').length;
+  return {title:t('adminPanel'),body:`<div class="narrow stack">${pend?`<button class="btn w" data-a="tab" data-v="doctors">${t('newReqs')}: ${pend}</button>`:''}
+  <div class="g2">${stat(dr.filter(d=>d.status==='approved').length,t('totalDocs'),'doctors')}${stat(pr.filter(p=>p.role==='patient').length,t('patients'))}${stat(ap.filter(a=>a.starts_at.startsWith(td)&&a.status!=='cancelled').length,t('todayN'),'appts')}${stat(ap.length,t('totalN'),'appts')}${stat(ap.filter(a=>a.status==='done').length,t('done'))}${stat(ap.filter(a=>a.status==='cancelled').length,t('cancelled'))}</div>
+  <div class="card">${kv(t('com30'),money(sum(ok.filter(a=>a.starts_at.slice(0,10)>=m))))}${kv(t('comAll'),money(sum(ok)))}</div>
+  ${cm.length?`<button class="btn sec w" data-a="go" data-v="cmps">${t('openCmp')}: ${cm.length}</button>`:''}${btn('again',t('refresh'),'','sec w')}</div>`}};
+T.refresh=['تحديث','Refresh','نوێکردنەوە'];
+
+/* ===== الأطباء ===== */
+LIST.dr=()=>DR.filter(d=>(drTab==='off'?['rejected','suspended'].includes(d.status):d.status===drTab)&&has(d.full_name+' '+specN(d.specialty_id))).map(d=>`<button class="opt" data-a="openDr" data-v="${d.id}">${avatar(d)}<span class="grow"><b>${esc(d.full_name)}</b><br><span class="mut">${esc(specN(d.specialty_id))}</span></span>${chipD(d.status)}</button>`).join('')||emptyBox();
+V.doctors=async()=>{DR=await loadDr();const c=s=>DR.filter(d=>d.status===s).length;return {title:t('docMgmt'),body:`<div class="narrow stack">${tabs('drTab',drTab,[['pending',t('pending')+' ('+c('pending')+')'],['approved',t('approved')],['off',t('suspended')]])}${search()}${listBox('dr')}</div>`}};
+A.drTab=v=>{drTab=v;render()};A.openDr=id=>go('doctor',{id});
+V.doctor=async({id})=>{const [[d],[p],cl]=await Promise.all([get('doctors',`select=*&id=eq.${id}`),get('doctor_private',`select=*&doctor_id=eq.${id}`),get('clinics',`select=*&doctor_id=eq.${id}&order=name.asc`)]);
+  if(!d)return {title:t('docMgmt'),body:emptyBox()};
+  const docs=await api('/storage/v1/object/list/doctor-docs',{method:'POST',body:{prefix:d.user_id+'/',limit:100}});CL=cl;
+  const st=(s,l,c='')=>btn('setSt',t(l),d.id+'|'+s,'w '+c);
+  return {title:esc(d.full_name),body:`<div class="narrow stack"><div class="card center stack">${avatar(d,1)}<h2>${esc(d.full_name)}</h2><div>${esc(specN(d.specialty_id))} · ${d.years} ${t('years')}</div><div>${chipD(d.status)} ${stars(d)}</div>${tel(p&&p.phone)}</div>
+  ${d.certificates?`<div class="card"><b>${t('certs')}</b><p>${esc(d.certificates)}</p></div>`:''}${d.about?`<div class="card"><b>${t('about')}</b><p>${esc(d.about)}</p></div>`:''}
+  <div class="card stack"><b>${t('docList')}</b>${docs.map(f=>`<div class="row between"><span class="ltr grow" style="word-break:break-all">${esc(f.name.replace(/^\d+-/,''))}</span>${btn('viewDoc',t('viewF'),d.user_id+'/'+f.name,'sec')}</div>`).join('')||`<div class="mut">${t('noDocs2')}</div>`}</div>
+  ${cl.map(c=>`<div class="card stack"><div class="row between"><b>${esc(c.name)}</b><span class="chip ${c.active?'ok':'bad'}">${t(c.active?'on':'off')}</span></div><div>${esc(tn(gov(c.governorate_id)))} — ${esc(areaN(c.area_id))} — ${esc(c.address)}</div><div class="mut">${[...c.work_days].sort().map(x=>L(DAYS[x])).join('، ')} · ${fTime(c.start_time.slice(0,5))} - ${fTime(c.end_time.slice(0,5))}</div><div>${money(c.price)}</div>${btn('togCl',t(c.active?'stopC':'startC'),c.id,'sec w')}</div>`).join('')||`<div class="note">${t('noClinic')}</div>`}
+  ${d.status!=='approved'?st('approved',d.status==='suspended'?'activate':'approve'):st('suspended','suspend','danger')}${d.status==='pending'?st('rejected','reject','sec'):''}</div>`}};
+A.setSt=v=>{const [id,s]=v.split('|'),l={approved:'approve',rejected:'reject',suspended:'suspend'}[s];ask(t(l)+' — '+t('sure'),()=>act(()=>rpc('admin_set_doctor_status',{p_doctor:id,p_status:s})))};
+A.togCl=id=>act(()=>patch('clinics',`id=eq.${id}`,{active:!CL.find(c=>c.id===id).active}));
+let blobUrl='';
+A.viewDoc=path=>run(async()=>{await api('/auth/v1/user');const [uid,...r]=path.split('/'),name=r.join('/');
+  let res;try{res=await fetch(`${CFG.url}/storage/v1/object/authenticated/doctor-docs/${uid}/${encodeURIComponent(name)}`,{headers:{apikey:CFG.key,Authorization:'Bearer '+SS.access}})}catch(_){throw new ApiErr('netErr')}
+  if(!res.ok)throw new ApiErr('genErr');const b=await res.blob();if(blobUrl)URL.revokeObjectURL(blobUrl);
+  const type=/\.pdf$/i.test(name)?'application/pdf':/\.png$/i.test(name)?'image/png':'image/jpeg';blobUrl=URL.createObjectURL(new Blob([b],{type}));
+  modal(`<div class="stack center">${type.startsWith('image')?`<img src="${blobUrl}" alt="" style="max-width:100%;max-height:60vh;border-radius:12px">`:''}<a class="btn w" href="${blobUrl}" target="_blank" rel="noopener"${type==='application/pdf'?'':` download="${esc(name)}"`}>${t('openF')}</a>${btn('close',t('close'),'','sec w')}</div>`)});
+
+/* ===== الحجوزات ===== */
+const apCard=a=>`<div class="card stack" data-code="${esc(a.code)}"><div class="row between"><b>${esc(a.patient_name)}</b>${chip(a.status)}</div><div>${fDate(a.starts_at)} — ${fTime(a.starts_at.slice(11,16))}</div><div>${t('doctorL')}: ${dName(a.doctor_id)}</div><div class="mut ltr">${esc(a.code)}</div><div>${money(a.fee)}</div>${tel(a.patient_phone)}${a.status==='confirmed'?btn('cancelAp',t('cancelBk'),a.id,'sec w'):''}</div>`;
+LIST.ap=()=>{const td=today();let l=AP.filter(a=>apTab==='cx'?a.status==='cancelled':apTab==='past'?a.status!=='cancelled'&&(a.status==='done'||a.starts_at.slice(0,10)<td):['confirmed','arrived','pending_payment'].includes(a.status)&&a.starts_at.slice(0,10)>=td);
+  if(apTab==='up')l=l.reverse();l=l.filter(a=>has(`${a.patient_name} ${a.code} ${a.patient_phone} ${DR.find(d=>d.id===a.doctor_id)?.full_name}`));
+  return l.slice(0,100).map(apCard).join('')+(l.length>100?`<div class="note center">100 / ${l.length}</div>`:'')||emptyBox()};
+V.appts=async()=>{[DR,AP]=await Promise.all([loadDr(),loadAp()]);return {title:t('bkMgmt'),body:`<div class="narrow stack">${tabs('apTab',apTab,[['up',t('upcoming')],['past',t('past')],['cx',t('cancelled')]])}${search()}${listBox('ap')}</div>`}};
+A.apTab=v=>{apTab=v;render()};
+A.cancelAp=id=>ask(t('cancelAsk'),()=>act(()=>rpc('cancel_appointment',{p_id:id})));
+
+/* ===== المالية ===== */
+V.money=async()=>{const [dr,ap,po,rf]=await Promise.all([loadDr(),loadAp(),all('payouts','select=*&order=created_at.desc'),all('refunds','select=*&order=created_at.desc')]);DR=dr;AP=ap;
+  const ok=ap.filter(a=>['arrived','done'].includes(a.status)),sum=(l,k)=>l.reduce((s,x)=>s+x[k],0);
+  const rows=dr.map(d=>{const l=ok.filter(a=>a.doctor_id===d.id);return {d,n:l.length,fee:sum(l,'fee'),com:sum(l,'commission'),bal:sum(l,'paid')-sum(l,'commission')-sum(po.filter(p=>p.doctor_id===d.id),'amount')}}).filter(r=>r.n);
+  const pp=po.filter(p=>p.status==='pending'),pr=rf.filter(r=>r.status==='pending');
+  return {title:t('reports'),body:`<div class="narrow stack"><div class="card">${kv(t('gross'),money(sum(ok,'fee')))}${kv(t('platRev'),money(sum(ok,'commission')))}</div>
+  ${pp.length?`<h2>${t('payouts')}</h2>`+pp.map(p=>`<div class="card stack"><div class="row between"><b>${dName(p.doctor_id)}</b><b>${money(p.amount)}</b></div>${btn('paid',t('markPaid'),p.id,'w')}</div>`).join(''):''}
+  ${pr.length?`<h2>${t('refMgmt')}</h2>`+pr.map(r=>`<div class="card stack"><div class="row between"><b class="ltr">${esc(ap.find(a=>a.id===r.appointment_id)?.code||'')}</b><b>${money(r.amount)}</b></div><div class="g2">${btn('refund',t('approve'),r.id+'|done')}${btn('refund',t('reject'),r.id+'|rejected','sec')}</div></div>`).join(''):''}
+  ${rows.map(r=>`<div class="card"><b>${esc(r.d.full_name)}</b>${kv(t('doneN'),r.n)}${kv(t('gross'),money(r.fee))}${kv(t('commission'),money(r.com))}${kv(t(r.bal>0?'dueTo':'owes'),money(Math.abs(r.bal)))}</div>`).join('')||emptyBox(t('noMoney'))}${btn('csv',t('csv'),'','sec w')}</div>`}};
+A.paid=id=>ask(t('markPaid')+' — '+t('sure'),()=>act(()=>rpc('admin_mark_payout',{p_id:id})));
+A.refund=v=>{const [id,s]=v.split('|');ask(t('sure'),()=>act(()=>rpc('admin_process_refund',{p_id:id,p_status:s})))};
+A.csv=()=>{const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['code','date','time','doctor','patient','phone','fee','commission','status'],...AP.map(a=>[a.code,a.starts_at.slice(0,10),a.starts_at.slice(11,16),DR.find(d=>d.id===a.doctor_id)?.full_name,a.patient_name,a.patient_phone,a.fee,a.commission,a.status])];
+  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),x=document.createElement('a');x.href=u;x.download='tabeebak-'+today()+'.csv';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+
+/* ===== المزيد ===== */
+V.more=()=>({title:t('moreT'),body:`<div class="narrow menu">${item('go','pats','user',t('patMgmt'))}${item('go','cmps','help',t('cmpMgmt'))}${item('go','revs','heart',t('revMgmt'))}${item('go','specs','list',t('specMgmt'))}${item('go','areas','pin',t('locMgmt'))}${item('go','notify','bell',t('sendNotif'))}${item('go','settings','shield',t('platSet'))}${item('go','audit','doc',t('auditLog'))}
+  ${langBar()}${item('theme','','moon',t('theme'),`<span class="chip">${t(PF.theme==='dark'?'on':'off')}</span>`)}${item('big','','search',t('bigText'),`<span class="chip">${t(PF.big?'on':'off')}</span>`)}${item('logout','','out',t('logout'))}</div>`});
+LIST.pt=()=>{const l=PR.filter(p=>has(p.full_name+' '+(p.phone||'')));return l.slice(0,100).map(p=>`<div class="card stack"><div class="row between"><b>${esc(p.full_name||'—')}</b>${p.blocked?`<span class="chip bad">${t('blocked')}</span>`:''}</div>${p.phone?tel(p.phone):`<div class="mut">${t('noPhone')}</div>`}${btn('block',t(p.blocked?'unblock':'block'),p.id,'sec w')}</div>`).join('')+(l.length>100?`<div class="note center">100 / ${l.length}</div>`:'')||emptyBox()};
+V.pats=async()=>{PR=await all('profiles','select=*&role=eq.patient&order=created_at.desc');return {title:t('patMgmt'),body:`<div class="narrow stack">${search()}${listBox('pt')}</div>`}};
+A.block=id=>{const b=!PR.find(p=>p.id===id).blocked;ask(t(b?'block':'unblock')+' — '+t('sure'),()=>act(()=>rpc('admin_set_blocked',{p_user:id,p_blocked:b})))};
+let CM=[];
+V.cmps=async()=>{const [cm,pr]=await Promise.all([all('complaints','select=*&order=created_at.desc'),all('profiles','select=id,full_name,phone&order=id.asc')]);CM=cm;
+  return {title:t('cmpMgmt'),body:`<div class="narrow stack">${[...cm].sort((a,b)=>(a.status==='closed')-(b.status==='closed')).map(c=>{const p=pr.find(x=>x.id===c.user_id)||{};return `<div class="card stack"><div class="row between"><b>${esc(c.subject)}</b>${chip(c.status)}</div><div class="mut">${esc(p.full_name||'')} · ${fDate(c.created_at)}</div><p>${esc(c.body)}</p>${p.phone?tel(p.phone):''}${c.reply?`<div class="note">${t('reply')}: ${esc(c.reply)}</div>`:''}${c.status==='open'?btn('replyC',t('reply'),c.id,'w')+btn('closeC',t('closeMsg'),c.id,'sec w'):''}</div>`}).join('')||emptyBox()}</div>`}};
+A.replyC=id=>modal(`<h2>${t('reply')}</h2>${area('reply',t('message'))}<div class="g2">${btn('sendReply',t('send'),id)}${btn('close',t('cancel'),'','sec')}</div>`);
+A.sendReply=id=>{const reply=vals().reply,c=CM.find(x=>x.id===id);if(!reply)return toast(t('reqField'),true);
+  act(async()=>{await patch('complaints',`id=eq.${id}`,{reply,status:'closed'});await ins('notifications',{user_id:c.user_id,kind:'reply',body:t('replied')+': '+c.subject})},'sent')};
+A.closeC=id=>act(()=>patch('complaints',`id=eq.${id}`,{status:'closed'}));
+let RV=[];
+V.revs=async()=>{[RV,DR]=await Promise.all([all('reviews','select=id,doctor_id,stars,comment,hidden,created_at&order=created_at.desc'),loadDr()]);return {title:t('revMgmt'),body:`<div class="narrow stack">${RV.map(r=>`<div class="card stack"><div class="row between"><span class="stars">${'★'.repeat(r.stars)}</span>${r.hidden?`<span class="chip bad">${t('hidden')}</span>`:''}</div><b>${dName(r.doctor_id)}</b><p>${esc(r.comment)}</p><div class="mut">${fDate(r.created_at)}</div>${btn('togRv',t(r.hidden?'show':'hide'),r.id,'sec w')}</div>`).join('')||emptyBox()}</div>`}};
+A.togRv=id=>act(()=>patch('reviews',`id=eq.${id}`,{hidden:!RV.find(r=>r.id===id).hidden}));
+const names=()=>fld('name_ar',t('nameAr')+' *','','text','maxlength="60"')+fld('name_en',t('nameEn'),'','text','maxlength="60" dir="ltr"')+fld('name_ku',t('nameKu'),'','text','maxlength="60"');
+const readNames=()=>{const f=vals();return f.name_ar?{name_ar:f.name_ar,name_en:f.name_en||f.name_ar,name_ku:f.name_ku||f.name_ar}:null};
+const reload=async()=>{[D.specs,D.areas]=await Promise.all([get('specialties','select=*&order=sort.asc'),all('areas','select=*&order=id.asc')])};
+V.specs=async()=>{await reload();return {title:t('specMgmt'),body:`<div class="narrow stack"><div class="card">${names()}${btn('addSp',t('addSpec'),'','w')}</div>${D.specs.map(s=>`<div class="card row between"><b>${esc(tn(s))}</b>${btn('togSp',t(s.hidden?'show':'hide'),s.id,'sec')}</div>`).join('')}</div>`}};
+A.addSp=()=>{const n=readNames();if(!n)return toast(t('reqField'),true);act(()=>ins('specialties',{id:'s'+Date.now().toString(36),sort:99,...n}))};
+A.togSp=id=>act(()=>patch('specialties',`id=eq.${id}`,{hidden:!D.specs.find(s=>s.id===id).hidden}));
+let agov='bas';
+V.areas=async()=>{await reload();return {title:t('locMgmt'),body:`<div class="narrow stack"><div class="card">${sel('agov',t('gov'),D.govs.map(g=>[g.id,tn(g)]),agov)}${names()}${btn('addAr',t('addArea'),'','w')}</div>${D.areas.filter(a=>a.governorate_id===agov).map(a=>`<div class="card"><b>${esc(tn(a))}</b></div>`).join('')||emptyBox()}</div>`}};
+A.addAr=()=>{const n=readNames();if(!n)return toast(t('reqField'),true);act(()=>ins('areas',{governorate_id:agov,...n}))};
+V.notify=()=>({title:t('sendNotif'),body:`<div class="narrow card">${sel('aud',t('target'),[['all',t('allU')],['patient',t('onlyPat')],['doctor',t('onlyDoc')]],'all')}${area('msg',t('message')+' *')}${btn('sendN',t('send'),'','w')}</div>`});
+A.sendN=()=>{const f=vals();if(!f.msg)return toast(t('reqField'),true);ask(t('send')+' — '+t('sure'),()=>act(()=>ins('notifications',{audience:f.aud,kind:'announce',body:f.msg}),'sent'))};
+V.settings=async()=>{const [s]=await get('settings','select=*');D.settings=s;return {title:t('platSet'),body:`<div class="narrow stack"><div class="card">${fld('rate',t('comRate'),s.commission_rate,'text','inputmode="decimal" dir="ltr"')}${fld('sphone',t('platName'),s.support_phone||'','tel','dir="ltr" maxlength="20"')}${btn('saveSet',t('save'),'','w')}</div><div class="note">${t('comNote')}</div></div>`}};
+A.saveSet=()=>{const f=vals(),r=num(f.rate);if(f.rate===''||!(r>=0&&r<=10))return toast(t('comErr'),true);act(()=>patch('settings','id=eq.true',{commission_rate:Math.round(r*10)/10,support_phone:f.sphone||null}))};
+const AL={INSERT:['إضافة','Added','زیادکرا'],UPDATE:['تعديل','Updated','دەستکاریکرا'],DELETE:['حذف','Deleted','سڕایەوە'],doctor_status:['حالة طبيب','Doctor status','دۆخی پزیشک'],block:['حظر / رفع حظر','Block / unblock','بلۆک'],cancel:['إلغاء حجز','Booking cancelled','حجز هەڵوەشێنرایەوە'],refund:['استرداد','Refund','گەڕاندنەوەی پارە'],payout_paid:['تحويل مستحقات','Payout paid','پارە نێردرا']};
+V.audit=async()=>{const l=await get('audit_log','select=*&order=id.desc&limit=100');return {title:t('auditLog'),body:`<div class="narrow stack">${l.map(a=>`<div class="card"><b>${esc(L(AL[a.action]||[a.action]))}</b> · <span>${esc(a.details?.status?t(a.details.status):a.details?.name_ar||(a.action==='UPDATE'&&a.target==='settings'?t('platSet'):a.action==='cancel'?a.target:''))}</span><div class="mut">${fDate(a.created_at)}</div></div>`).join('')||emptyBox()}</div>`}};
+
+/* ===== الأحداث والتشغيل ===== */
+document.addEventListener('click',e=>{if(e.target.classList.contains('ov')&&!e.target.querySelector('.spin'))return close();const el=e.target.closest('[data-a]');if(el&&!el.disabled&&A[el.dataset.a]){if(['tab','go','drTab','apTab'].includes(el.dataset.a))Q='';A[el.dataset.a](el.dataset.v)}});
+document.addEventListener('input',e=>{if(e.target.dataset.in==='q'){Q=e.target.value;const l=document.getElementById('list');l.innerHTML=LIST[l.dataset.l]()}});
+document.addEventListener('change',e=>{if(e.target.name==='agov'){agov=e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='pass')A.submitAuth()});
+async function boot(){
+  const el=document.getElementById('root');document.documentElement.dataset.theme=PF.theme;el.innerHTML='<div class="splash"><div class="spin"></div></div>';
+  try{const [g,a,s,st]=await Promise.all([get('governorates','select=*&order=sort.asc'),get('areas','select=*&order=id.asc'),get('specialties','select=*&order=sort.asc'),get('settings','select=*')]);
+    Object.assign(D,{govs:g,areas:a,specs:s,settings:st[0]||{}});
+    const h=new URLSearchParams(location.hash.slice(1)),ok=h.has('access_token'),bad=h.has('error');
+    if(ok||bad)history.replaceState(null,'',location.pathname+location.search);
+    if(ok&&h.get('type')==='recovery'){recoveryToken=h.get('access_token');cur={r:'newpass',p:{}};return render()}
+    cur={r:SS?'home':'auth',p:{}};render();if(bad)toast(t('linkBad'),true)}
+  catch(e){console.warn(e);if(e.status===401)setSession(null);el.innerHTML=`<div class="splash">${logo(100)}<b>${t(e.message==='netErr'?'netErr':'genErr')}</b>${btn('reload',t('retry'))}</div>`}
+}
+A.reload=()=>boot();
+boot();
+</script>
+</body>
+</html>
